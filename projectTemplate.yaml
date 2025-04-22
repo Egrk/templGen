@@ -1,0 +1,4 @@
+models: [entities] # entity models (structs) folder
+controllers: [controller] # controller folder
+services: [service] # service folder
+repo: [repo] # repository folder
