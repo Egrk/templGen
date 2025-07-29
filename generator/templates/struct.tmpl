@@ -1,0 +1,26 @@
+package entities
+
+type {{.Name}} struct { {{ range $key, $value := .FieldsType }}
+    {{ $key }} {{ $value }}{{ end }}
+}
+
+type Pagination struct {
+    Limit int
+    Offset int
+}
+
+func (p *Pagination) GetLimit() int {
+    if p.Limit <= 0 {
+        return 10
+    }
+    
+    return p.Limit
+}
+
+func (p *Pagination) GetPage() int {
+    if p.Offset < 0 {
+        return 0
+    }
+
+    return p.Offset
+}

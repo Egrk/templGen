@@ -1,0 +1,18 @@
+package repo
+
+const (
+    create{{.Name}}Query = `
+    INSERT INTO "{{.NameSnake}}" ({{ range $index, $field := .FieldsSnake }}{{ if ne $index 0 }}{{ if eq $index 1 }}{{ $field }}{{else}}, {{ $field }}{{ end }}{{ end }}{{ end }}) VALUES ({{ range $index := len .FieldsSnake }}{{if eq $index 1 }}${{$index}}{{else if $index }}, ${{$index}}{{ end }}{{ end }}) RETURNING id`
+
+    update{{.Name}}Query = `
+    UPDATE "{{.NameSnake}}" SET {{ range $index, $value := .FieldsSnake }}{{ if gt $index 0 }}{{if eq $index 1}}{{$value}} = ${{add $index 1}}{{else}}, {{$value}} = ${{add $index 1}}{{ end }}{{ end }}{{ end }} WHERE id = $1`
+
+    delete{{.Name}}Query = `
+    DELETE FROM "{{.NameSnake}}" WHERE id = $1`
+
+    get{{.Name}}Query = `
+    SELECT {{ range $index, $field := .FieldsSnake }}{{ if eq $index 0 }}{{ $field }}{{else}}, {{ $field }}{{ end }}{{ end }} FROM "{{.NameSnake}}" WHERE id = $1`
+
+    list{{.Name}}Query = `
+    SELECT {{ range $index, $field := .FieldsSnake }}{{ if eq $index 0 }}{{ $field }}{{else}}, {{ $field }}{{ end }}{{ end }} FROM "{{.NameSnake}}" LIMIT $1 OFFSET $2`
+)

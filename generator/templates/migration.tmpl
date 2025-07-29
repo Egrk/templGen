@@ -1,0 +1,7 @@
+// TODO: Implement the migration template for creating a table in the database
+create table {{.NameSnake}} (
+    id SERIAL PRIMARY KEY,
+    {{ range $index, $field := .FieldsSnake }}{{ if ne $index 0 }}
+    {{ $field }} {{ if eq $fieldType "string" }}TEXT{{ else if eq $fieldType "int" }}INTEGER{{ else if eq $fieldType "float" }}REAL{{ end }},
+    {{ end }}{{ end }}
+)

@@ -1,0 +1,16 @@
+package repo
+
+import (
+    "github.com/gin-gonic/gin"
+)
+
+func {{.Name}}Routes(route *gin.RouterGroup, ctrl *controller.{{.Name}}Controller) {
+    routeGroup := route.Group("/{{.NameSnake}}")
+    {
+        routeGroup.POST("/", ctrl.Create{{.Name}})
+		routeGroup.GET("/:id", ctrl.Get{{.Name}})
+		routeGroup.GET("", ctrl.List{{.Name}})
+		routeGroup.PUT("/:id", ctrl.Update{{.Name}})
+		routeGroup.DELETE("/:id", ctrl.Delete{{.Name}})
+    }
+}

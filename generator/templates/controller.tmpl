@@ -1,0 +1,158 @@
+package controller
+
+import (
+    "fmt"
+    "net/http"
+    "strconv"
+    "github.com/gin-gonic/gin"
+    "testproject/service"
+	"testproject/entities"
+)
+
+type {{.Name}}Controller struct {
+    service service.{{.Name}}ServiceInterface
+}
+
+func New{{.Name}}Controller(service service.{{.Name}}ServiceInterface) *{{.Name}}Controller {
+    return &{{.Name}}Controller{service: service}
+}
+
+// Create{{.Name}} godoc
+// @Summary Create a new {{.Name}}
+// @Description Create a new {{.Name}} entity
+// @Tags {{.NameSnake}}
+// @Accept json
+// @Produce json
+// @Param {{.NameSnake}} body entities.{{.Name}} true "Create {{.Name}}"
+// @Success 200 {object} entities.{{.Name}}
+// @Router /{{.NameSnake}} [post]
+// @Security BearerAuth
+func (c *{{.Name}}Controller) Create{{.Name}}(ctx *gin.Context) {
+    var obj entities.{{.Name}}
+    if err := ctx.ShouldBindJSON(&obj); err != nil {
+        ctx.JSON(http.StatusBadRequest, gin.H{"error": "Invalid input"})
+        return
+    }
+
+    createdObj, err := c.service.Create{{.Name}}(obj)
+    if err != nil {
+        ctx.JSON(http.StatusInternalServerError, gin.H{"error": fmt.Sprintf("Failed to create {{.Name}}: %v", err)})
+        return
+    }
+
+    ctx.JSON(http.StatusCreated, createdObj)
+}
+
+// Update{{.Name}} godoc
+// @Summary Update an existing {{.Name}}
+// @Description Update an existing {{.Name}} entity
+// @Tags {{.NameSnake}}
+// @Accept json
+// @Produce json
+// @Param id path int true "ID of the {{.Name}} to update"
+// @Param {{.NameSnake}} body entities.{{.Name}} true "Update {{.Name}}"
+// @Success 200 {object} entities.{{.Name}}
+// @Router /{{.NameSnake}}/{id} [put]
+// @Security BearerAuth
+func (c *{{.Name}}Controller) Update{{.Name}}(ctx *gin.Context) {
+    idString := ctx.Param("id")
+    id, err := strconv.ParseInt(idString, 10, 64)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
+		return
+	}
+    var obj entities.{{.Name}}
+    if err := ctx.ShouldBindJSON(&obj); err != nil {
+        ctx.JSON(http.StatusBadRequest, gin.H{"error": "Invalid input"})
+        return
+    }
+    obj.ID = id
+
+    if err := c.service.Update{{.Name}}(obj); err != nil {
+        ctx.JSON(http.StatusInternalServerError, gin.H{"error": fmt.Sprintf("Failed to update {{.Name}}: %v", err)})
+        return
+    }
+
+    ctx.Status(http.StatusNoContent)
+}
+
+// Delete{{.Name}} godoc
+// @Summary Delete an existing {{.Name}}
+// @Description Delete an existing {{.Name}} entity
+// @Tags {{.NameSnake}}
+// @Param id path int true "ID of the {{.Name}} to delete"
+// @Success 200
+// @Router /{{.NameSnake}}/{id} [delete]
+// @Security BearerAuth
+func (c *{{.Name}}Controller) Delete{{.Name}}(ctx *gin.Context) {
+    idString := ctx.Param("id")
+    id, err := strconv.ParseInt(idString, 10, 64)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
+		return
+	}
+    if err := c.service.Delete{{.Name}}(id); err != nil {
+        ctx.JSON(http.StatusInternalServerError, gin.H{"error": fmt.Sprintf("Failed to delete {{.Name}}: %v", err)})
+        return
+    }
+
+    ctx.Status(http.StatusNoContent)
+}
+
+// Get{{.Name}} godoc
+// @Summary Get an existing {{.Name}}
+// @Description Get an existing {{.Name}} entity by ID
+// @Tags {{.NameSnake}}
+// @Accept json
+// @Produce json
+// @Param id path int true "ID of the {{.Name}} to retrieve"
+// @Success 200 {object} entities.{{.Name}}
+// @Router /{{.NameSnake}}/{id} [get]
+// @Security BearerAuth
+func (c *{{.Name}}Controller) Get{{.Name}}(ctx *gin.Context) {
+    idString := ctx.Param("id")
+	id, err := strconv.ParseInt(idString, 10, 64)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
+		return
+	}
+    obj, err := c.service.Get{{.Name}}(id)
+    if err != nil {
+        ctx.JSON(http.StatusInternalServerError, gin.H{"error": fmt.Sprintf("Failed to get {{.Name}}: %v", err)})
+        return
+    }
+
+    if obj == nil {
+        ctx.JSON(http.StatusNotFound, gin.H{"error": "{{.Name}} not found"})
+        return
+    }
+
+    ctx.JSON(http.StatusOK, obj)
+}
+
+// List{{.Name}} godoc
+// @Summary List all {{.Name}}
+// @Description List all {{.Name}} entities with pagination
+// @Tags {{.NameSnake}}
+// @Accept json
+// @Produce json
+// @Param page query int false "Page number"
+// @Param limit query int false "Number of items per page"
+// @Success 200 {array} entities.{{.Name}}
+// @Router /{{.NameSnake}} [get]
+// @Security BearerAuth
+func (c *{{.Name}}Controller) List{{.Name}}(ctx *gin.Context) {
+    var filter entities.Pagination
+	if err := ctx.ShouldBindQuery(&filter); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Invalid pagination parameters"})
+		return
+	}
+
+    objs, err := c.service.List{{.Name}}(filter)
+    if err != nil {
+        ctx.JSON(http.StatusInternalServerError, gin.H{"error": fmt.Sprintf("Failed to list {{.Name}}: %v", err)})
+        return
+    }
+
+    ctx.JSON(http.StatusOK, objs)
+}

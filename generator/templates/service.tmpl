@@ -1,0 +1,42 @@
+package service
+
+import (
+	"testproject/entities"
+	"testproject/repo"
+)
+
+type {{.Name}}Service struct {
+    repo repo.{{.Name}}RepoInterface
+}
+
+func New{{.Name}}Service(repo repo.{{.Name}}RepoInterface) {{.Name}}ServiceInterface {
+    return &{{.Name}}Service{repo: repo}
+}
+
+type {{.Name}}ServiceInterface interface {
+    Create{{.Name}}(obj entities.{{.Name}}) (entities.{{.Name}}, error)
+    Update{{.Name}}(obj entities.{{.Name}}) error
+    Delete{{.Name}}(id int64) error
+    Get{{.Name}}(id int64) (*entities.{{.Name}}, error)
+    List{{.Name}}(entities.Pagination) ([]entities.{{.Name}}, error)
+}
+
+func (s *{{.Name}}Service) Create{{.Name}}(obj entities.{{.Name}}) (entities.{{.Name}}, error) {
+    return s.repo.Create{{.Name}}(obj)
+}
+
+func (s *{{.Name}}Service) Update{{.Name}}(obj entities.{{.Name}}) error {
+    return s.repo.Update{{.Name}}(obj)
+}
+
+func (s *{{.Name}}Service) Delete{{.Name}}(id int64) error {
+    return s.repo.Delete{{.Name}}(id)
+}
+
+func (s *{{.Name}}Service) Get{{.Name}}(id int64) (*entities.{{.Name}}, error) {
+    return s.repo.Get{{.Name}}(id)
+}
+
+func (s *{{.Name}}Service) List{{.Name}}(filter entities.Pagination) ([]entities.{{.Name}}, error) {
+    return s.repo.List{{.Name}}(filter.GetLimit(), filter.GetPage())
+}

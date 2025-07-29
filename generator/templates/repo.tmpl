@@ -1,0 +1,90 @@
+package repo
+
+import (
+	"database/sql"
+	"fmt"
+    "testproject/entities"
+)
+
+type {{.Name}}Repo struct {
+    db *sql.DB
+} 
+
+func New{{.Name}}Repo(db *sql.DB) {{.Name}}RepoInterface {
+    return &{{.Name}}Repo{db: db}
+}
+
+type {{.Name}}RepoInterface interface {
+    Create{{.Name}}(entities.{{.Name}}) (entities.{{.Name}}, error)
+    Update{{.Name}}(entities.{{.Name}}) error
+    Delete{{.Name}}(id int64) error
+    Get{{.Name}}(id int64) (*entities.{{.Name}}, error)
+    List{{.Name}}(limit, offset int) ([]entities.{{.Name}}, error)
+}
+
+func (r *{{.Name}}Repo) Create{{.Name}}(obj entities.{{.Name}}) (entities.{{.Name}}, error) {
+    row := r.db.QueryRow(create{{.Name}}Query,{{ range $index, $field := .Fields }}{{ if ne $index 0 }}
+        obj.{{ $field }},{{ end }}{{ end }}
+    )
+
+    if err := row.Scan(&obj.ID); err != nil {
+        return obj, fmt.Errorf("failed to create {{.Name}}: %w", err)
+    }
+
+    return obj, nil
+}
+
+func (r *{{.Name}}Repo) Update{{.Name}}(obj entities.{{.Name}}) error {
+    _, err := r.db.Exec(update{{.Name}}Query, 
+        obj.ID,{{ range $index, $field := .Fields }}{{ if ne $index 0 }}
+        obj.{{ $field }},{{ end }}{{ end }}
+    )
+    if err != nil {
+        return fmt.Errorf("failed to update {{.Name}}: %w", err)
+    }
+
+    return nil
+}
+
+func (r *{{.Name}}Repo) Delete{{.Name}}(id int64) error {
+    _, err := r.db.Exec(delete{{.Name}}Query, id)
+    if err != nil {
+        return fmt.Errorf("failed to delete {{.Name}}: %w", err)
+    }
+
+    return nil
+}
+
+func (r *{{.Name}}Repo) Get{{.Name}}(id int64) (*entities.{{.Name}}, error) {
+    row := r.db.QueryRow(get{{.Name}}Query, id)
+    var obj entities.{{.Name}}
+    
+    if err := row.Scan({{ range $index, $field := .Fields }}
+        &obj.{{ $field }},{{ end }}
+    ); err != nil {
+        return nil, fmt.Errorf("failed to get {{.Name}}: %w", err)
+    }
+
+    return &obj, nil
+}
+
+func (r *{{.Name}}Repo) List{{.Name}}(limit, offset int) ([]entities.{{.Name}}, error) {
+    rows, err := r.db.Query(list{{.Name}}Query, limit, offset)
+    if err != nil {
+        return nil, fmt.Errorf("failed to list {{.Name}}: %w", err)
+    }
+    defer rows.Close()
+
+    var objs []entities.{{.Name}}
+    for rows.Next() {
+        var obj entities.{{.Name}}
+        if err := rows.Scan({{ range $index, $field := .Fields }}
+            &obj.{{ $field }},{{ end }}
+        ); err != nil {
+            return nil, fmt.Errorf("failed to scan {{.Name}}: %w", err)
+        }
+        objs = append(objs, obj)
+    }
+
+    return objs, nil
+}
