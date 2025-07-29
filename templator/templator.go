@@ -8,18 +8,18 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-const templatePath = "../projectTemplate.yaml"
+const templatePath = "projectTemplate.yaml"
 
-type template struct {
-	models      []string
-	controllers []string
-	services    []string
-	repo        []string
+type Template struct {
+	Model      string
+	Controller string
+	Service    string
+	Repo       string
 }
 
 type Templator struct {
 	ProjectPath string
-	Template    template
+	Template    Template
 }
 
 func NewTemplator(projectPath string) (*Templator, error) {
@@ -43,7 +43,7 @@ func (t *Templator) getTemplate() error {
 		return err
 	}
 
-	template := template{}
+	template := Template{}
 	err = yaml.Unmarshal(file, &template)
 	if err != nil {
 		return err
@@ -59,41 +59,36 @@ func (t *Templator) getTemplate() error {
 }
 
 func (t *Templator) validateTemplate() error {
-	for _, model := range t.Template.models {
-		exists, err := t.pathExists(t.ProjectPath + model)
-		if err != nil {
-			return err
-		}
-		if !exists {
-			return errors.New("model path does not exist")
-		}
+	exists, err := t.pathExists(t.ProjectPath + t.Template.Model)
+	if err != nil {
+		return err
 	}
-	for _, controller := range t.Template.controllers {
-		exists, err := t.pathExists(t.ProjectPath + controller)
-		if err != nil {
-			return err
-		}
-		if !exists {
-			return errors.New("controller path does not exist")
-		}
+	if !exists {
+		return errors.New("model path does not exist")
 	}
-	for _, service := range t.Template.services {
-		exists, err := t.pathExists(t.ProjectPath + service)
-		if err != nil {
-			return err
-		}
-		if !exists {
-			return errors.New("service path does not exist")
-		}
+
+	exists, err = t.pathExists(t.ProjectPath + t.Template.Controller)
+	if err != nil {
+		return err
 	}
-	for _, repo := range t.Template.repo {
-		exists, err := t.pathExists(t.ProjectPath + repo)
-		if err != nil {
-			return err
-		}
-		if !exists {
-			return errors.New("repo path does not exist")
-		}
+	if !exists {
+		return errors.New("controller path does not exist")
+	}
+
+	exists, err = t.pathExists(t.ProjectPath + t.Template.Service)
+	if err != nil {
+		return err
+	}
+	if !exists {
+		return errors.New("service path does not exist")
+	}
+
+	exists, err = t.pathExists(t.ProjectPath + t.Template.Repo)
+	if err != nil {
+		return err
+	}
+	if !exists {
+		return errors.New("repo path does not exist")
 	}
 
 	return nil
