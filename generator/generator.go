@@ -3,25 +3,34 @@ package generator
 import (
 	"encoding/json"
 	"fmt"
+	"os"
 	"strings"
+	"templegen/templator"
+	"text/template"
 	"unicode"
 )
 
 type structModel struct {
-	Name   string            `json:"name"`
-	Fields map[string]string `json:"fields"`
+	Name        string `json:"name"`
+	NameSnake   string
+	FieldsType  map[string]string `json:"fields_type"`
+	Fields      []string          `json:"fields"`
+	FieldsSnake []string
 }
 
 func (s *structModel) validateFields() error {
-	for key, value := range s.Fields {
+	for key, value := range s.FieldsType {
 		if len(key) == 0 {
 			return fmt.Errorf("key is empty")
 		}
 		if len(value) == 0 {
 			return fmt.Errorf("value is empty")
 		}
-		if !strings.ContainsFunc(key, func(r rune) bool { return unicode.IsDigit(r) || unicode.IsSymbol(r) }) {
+		if strings.ContainsFunc(key, func(r rune) bool { return unicode.IsSymbol(r) }) {
 			return fmt.Errorf("key %s isn't valid", key)
+		}
+		if unicode.IsDigit(rune(key[0])) {
+			return fmt.Errorf("key %s can't start with a digit", key)
 		}
 		tempValue := value
 		if tempValue[0] == '[' && len(tempValue) >= 2 {
@@ -65,10 +74,11 @@ func (s *structModel) validateFields() error {
 }
 
 type Generator struct {
+	templ templator.Templator
 }
 
-func NewGeneretor() (*Generator, error) {
-	return &Generator{}, nil
+func NewGeneretor(templ templator.Templator) (*Generator, error) {
+	return &Generator{templ: templ}, nil
 }
 
 func (g *Generator) Generate(jsonModel []byte) error {
@@ -77,7 +87,114 @@ func (g *Generator) Generate(jsonModel []byte) error {
 		return err
 	}
 
-	
+	funcMap := template.FuncMap{
+		"add": func(a int, b int) int {
+			return a + b
+		},
+	}
+
+	structTemplateBytes, err := os.ReadFile("generator/templates/struct.tmpl") // TODO: Путь до шаблонов вынести с env
+	if err != nil {
+		return fmt.Errorf("failed to read template file: %w", err)
+	}
+	controllerTemplateBytes, err := os.ReadFile("generator/templates/controller.tmpl")
+	if err != nil {
+		return fmt.Errorf("failed to read template file: %w", err)
+	}
+	queryTemplateBytes, err := os.ReadFile("generator/templates/query.tmpl")
+	if err != nil {
+		return fmt.Errorf("failed to read template file: %w", err)
+	}
+	repoTemplateBytes, err := os.ReadFile("generator/templates/repo.tmpl")
+	if err != nil {
+		return fmt.Errorf("failed to read template file: %w", err)
+	}
+	serviceTemplateBytes, err := os.ReadFile("generator/templates/service.tmpl")
+	if err != nil {
+		return fmt.Errorf("failed to read template file: %w", err)
+	}
+
+	structTemplate := string(structTemplateBytes)
+	controllerTemplate := string(controllerTemplateBytes)
+	queryTemplate := string(queryTemplateBytes)
+	repoTemplate := string(repoTemplateBytes)
+	serviceTemplate := string(serviceTemplateBytes)
+
+	structMust := template.Must(template.New("struct").Funcs(funcMap).Parse(structTemplate))
+	controllerMust := template.Must(template.New("controller").Funcs(funcMap).Parse(controllerTemplate))
+	queryMust := template.Must(template.New("query").Funcs(funcMap).Parse(queryTemplate))
+	repoMust := template.Must(template.New("repo").Funcs(funcMap).Parse(repoTemplate))
+	serviceMust := template.Must(template.New("service").Funcs(funcMap).Parse(serviceTemplate))
+
+	structPath := g.templ.ProjectPath + fmt.Sprintf("%s/%s.go", g.templ.Template.Model, model.NameSnake)
+	file, err := os.Create(structPath)
+	if err != nil {
+		return fmt.Errorf("failed to create file: %w", err)
+	}
+	defer file.Close()
+
+	err = structMust.ExecuteTemplate(file, "struct", model)
+	if err != nil {
+		file.Close()
+		os.Remove(structPath)
+		return fmt.Errorf("failed to execute template: %w", err)
+	}
+
+	controllerPath := g.templ.ProjectPath + fmt.Sprintf("%s/%s.go", g.templ.Template.Controller, model.NameSnake)
+	controllerFile, err := os.Create(controllerPath)
+	if err != nil {
+		return fmt.Errorf("failed to create file: %w", err)
+	}
+	defer controllerFile.Close()
+
+	err = controllerMust.ExecuteTemplate(controllerFile, "controller", model)
+	if err != nil {
+		controllerFile.Close()
+		os.Remove(controllerPath)
+		return fmt.Errorf("failed to execute template: %w", err)
+	}
+
+	queryPath := g.templ.ProjectPath + fmt.Sprintf("%s/%s_queries.go", g.templ.Template.Repo, model.NameSnake)
+	queryFile, err := os.Create(queryPath)
+	if err != nil {
+		return fmt.Errorf("failed to create file: %w", err)
+	}
+	defer queryFile.Close()
+
+	err = queryMust.ExecuteTemplate(queryFile, "query", model)
+	if err != nil {
+		queryFile.Close()
+		os.Remove(queryPath)
+		return fmt.Errorf("failed to execute template: %w", err)
+	}
+
+	repoPath := g.templ.ProjectPath + fmt.Sprintf("%s/%s.go", g.templ.Template.Repo, model.NameSnake)
+	repoFile, err := os.Create(repoPath)
+	if err != nil {
+		return fmt.Errorf("failed to create file: %w", err)
+	}
+	defer repoFile.Close()
+
+	err = repoMust.ExecuteTemplate(repoFile, "repo", model)
+	if err != nil {
+		repoFile.Close()
+		os.Remove(repoPath)
+		return fmt.Errorf("failed to execute template: %w", err)
+	}
+
+	servicePath := g.templ.ProjectPath + fmt.Sprintf("%s/%s.go", g.templ.Template.Service, model.NameSnake)
+	serviceFile, err := os.Create(servicePath)
+	if err != nil {
+		return fmt.Errorf("failed to create file: %w", err)
+	}
+	defer serviceFile.Close()
+
+	err = serviceMust.ExecuteTemplate(serviceFile, "service", model)
+	if err != nil {
+		serviceFile.Close()
+		os.Remove(servicePath)
+		return fmt.Errorf("failed to execute template: %w", err)
+	}
 
 	return nil
 }
@@ -94,5 +211,22 @@ func (g *Generator) getStructModel(jsonModel []byte) (*structModel, error) {
 		return nil, err
 	}
 
+	model.NameSnake = g.toSnakeCase(model.Name)
+	model.FieldsSnake = make([]string, len(model.Fields))
+	for i, field := range model.Fields {
+		model.FieldsSnake[i] = g.toSnakeCase(field)
+	}
+
 	return &model, nil
+}
+
+func (g *Generator) toSnakeCase(name string) string {
+	var result []rune
+	for i, r := range name {
+		if unicode.IsUpper(r) && i > 0 && !unicode.IsUpper(rune(name[i-1])) {
+			result = append(result, '_')
+		}
+		result = append(result, unicode.ToLower(r))
+	}
+	return string(result)
 }
