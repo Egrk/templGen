@@ -8,19 +8,24 @@ import (
 
 var modelSample = []byte(`
 {
-	"name": "Sample",
-	"fields": {
-		"Field1": "int64",
-		"Field2": "[]string",
-		"Field3": "bool",
-		"Field4": "*int"
+	"name": "User",
+	"fields": ["ID", "Names", "IsActive", "Count"],
+	"fields_type": {
+		"ID": "int64",
+		"Names": "string",
+		"IsActive": "bool",
+		"Count": "*int"
 	}
 }`)
 
 func main() {
-	templator.NewTemplator("testProject")
+	templ, err := templator.NewTemplator("D:\\Projects\\Go\\testproject")
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
 	fmt.Println("all good!")
-	gen, err := generator.NewGeneretor()
+	gen, err := generator.NewGeneretor(*templ)
 	if err != nil {
 		fmt.Println(err)
 		return
