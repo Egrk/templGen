@@ -1,0 +1,13 @@
+package mapper
+
+import "{{.ProjectName}}/entities"
+
+func Map{{.Name}}ToEntity(req *entities.{{.Name}}Request) *entities.{{.Name}} {
+    if req == nil {
+        return nil
+    }
+    
+    return &entities.{{.Name}}{ {{ range $indx, $value := .Fields }}
+        {{if ne $indx 0}}{{ $value }}:req.{{ $value }},{{ end }}{{ end }}
+    }
+}
