@@ -3,7 +3,7 @@ package repo
 import (
 	"database/sql"
 	"fmt"
-    "testproject/entities"
+    "{{.ProjectName}}/entities"
 )
 
 type {{.Name}}Repo struct {
@@ -15,14 +15,14 @@ func New{{.Name}}Repo(db *sql.DB) {{.Name}}RepoInterface {
 }
 
 type {{.Name}}RepoInterface interface {
-    Create{{.Name}}(entities.{{.Name}}) (entities.{{.Name}}, error)
-    Update{{.Name}}(entities.{{.Name}}) error
+    Create{{.Name}}(*entities.{{.Name}}) (*entities.{{.Name}}, error)
+    Update{{.Name}}(*entities.{{.Name}}) error
     Delete{{.Name}}(id int64) error
     Get{{.Name}}(id int64) (*entities.{{.Name}}, error)
     List{{.Name}}(limit, offset int) ([]entities.{{.Name}}, error)
 }
 
-func (r *{{.Name}}Repo) Create{{.Name}}(obj entities.{{.Name}}) (entities.{{.Name}}, error) {
+func (r *{{.Name}}Repo) Create{{.Name}}(obj *entities.{{.Name}}) (*entities.{{.Name}}, error) {
     row := r.db.QueryRow(create{{.Name}}Query,{{ range $index, $field := .Fields }}{{ if ne $index 0 }}
         obj.{{ $field }},{{ end }}{{ end }}
     )
@@ -34,7 +34,7 @@ func (r *{{.Name}}Repo) Create{{.Name}}(obj entities.{{.Name}}) (entities.{{.Nam
     return obj, nil
 }
 
-func (r *{{.Name}}Repo) Update{{.Name}}(obj entities.{{.Name}}) error {
+func (r *{{.Name}}Repo) Update{{.Name}}(obj *entities.{{.Name}}) error {
     _, err := r.db.Exec(update{{.Name}}Query, 
         obj.ID,{{ range $index, $field := .Fields }}{{ if ne $index 0 }}
         obj.{{ $field }},{{ end }}{{ end }}

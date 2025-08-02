@@ -5,8 +5,9 @@ import (
     "net/http"
     "strconv"
     "github.com/gin-gonic/gin"
-    "testproject/service"
-	"testproject/entities"
+    "{{.ProjectName}}/service"
+	"{{.ProjectName}}/entities"
+	"{{.ProjectName}}/mapper"
 )
 
 type {{.Name}}Controller struct {
@@ -23,18 +24,18 @@ func New{{.Name}}Controller(service service.{{.Name}}ServiceInterface) *{{.Name}
 // @Tags {{.NameSnake}}
 // @Accept json
 // @Produce json
-// @Param {{.NameSnake}} body entities.{{.Name}} true "Create {{.Name}}"
+// @Param {{.NameSnake}} body entities.{{.Name}}Request true "Create {{.Name}}"
 // @Success 200 {object} entities.{{.Name}}
 // @Router /{{.NameSnake}} [post]
 // @Security BearerAuth
 func (c *{{.Name}}Controller) Create{{.Name}}(ctx *gin.Context) {
-    var obj entities.{{.Name}}
+    var obj entities.{{.Name}}Request
     if err := ctx.ShouldBindJSON(&obj); err != nil {
         ctx.JSON(http.StatusBadRequest, gin.H{"error": "Invalid input"})
         return
     }
 
-    createdObj, err := c.service.Create{{.Name}}(obj)
+    createdObj, err := c.service.Create{{.Name}}(mapper.Map{{.Name}}ToEntity(&obj))
     if err != nil {
         ctx.JSON(http.StatusInternalServerError, gin.H{"error": fmt.Sprintf("Failed to create {{.Name}}: %v", err)})
         return
@@ -50,7 +51,7 @@ func (c *{{.Name}}Controller) Create{{.Name}}(ctx *gin.Context) {
 // @Accept json
 // @Produce json
 // @Param id path int true "ID of the {{.Name}} to update"
-// @Param {{.NameSnake}} body entities.{{.Name}} true "Update {{.Name}}"
+// @Param {{.NameSnake}} body entities.{{.Name}}Request true "Update {{.Name}}"
 // @Success 200 {object} entities.{{.Name}}
 // @Router /{{.NameSnake}}/{id} [put]
 // @Security BearerAuth
@@ -61,11 +62,13 @@ func (c *{{.Name}}Controller) Update{{.Name}}(ctx *gin.Context) {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
 		return
 	}
-    var obj entities.{{.Name}}
-    if err := ctx.ShouldBindJSON(&obj); err != nil {
+    var objReq entities.{{.Name}}Request
+    if err := ctx.ShouldBindJSON(&objReq); err != nil {
         ctx.JSON(http.StatusBadRequest, gin.H{"error": "Invalid input"})
         return
     }
+
+    obj := mapper.Map{{.Name}}ToEntity(&objReq)
     obj.ID = id
 
     if err := c.service.Update{{.Name}}(obj); err != nil {
@@ -148,7 +151,7 @@ func (c *{{.Name}}Controller) List{{.Name}}(ctx *gin.Context) {
 		return
 	}
 
-    objs, err := c.service.List{{.Name}}(filter)
+    objs, err := c.service.List{{.Name}}(&filter)
     if err != nil {
         ctx.JSON(http.StatusInternalServerError, gin.H{"error": fmt.Sprintf("Failed to list {{.Name}}: %v", err)})
         return

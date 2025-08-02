@@ -1,7 +1,18 @@
 package entities
 
-type {{.Name}} struct { {{ range $key, $value := .FieldsType }}
+import (
+    "time"
+)
+
+type {{.Name}} struct { 
+    ID int64 {{ range $key, $value := .FieldsType }}
     {{ $key }} {{ $value }}{{ end }}
+    CreatedAt time.Time
+    UpdatedAt time.Time
+}
+
+type {{.Name}}Request struct { {{ range $key, $value := .FieldsType }}
+    {{if ne $key "ID"}}{{ $key }} {{ $value }}{{ end }}{{ end }}
 }
 
 type Pagination struct {
