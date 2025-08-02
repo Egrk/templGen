@@ -1,24 +1,28 @@
 package templator
 
 import (
+	"bufio"
 	"errors"
+	"io"
 	"io/fs"
 	"os"
 
 	"gopkg.in/yaml.v3"
 )
 
-const templatePath = "projectTemplate.yaml"
+const templatePath = "./projectTemplate.yaml"
 
 type Template struct {
 	Model      string
 	Controller string
 	Service    string
 	Repo       string
+	Mapper     string
 }
 
 type Templator struct {
 	ProjectPath string
+	ProjectName string
 	Template    Template
 }
 
@@ -54,6 +58,30 @@ func (t *Templator) getTemplate() error {
 	if err != nil {
 		return err
 	}
+	
+	err = t.getProjectName()
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (t *Templator) getProjectName() error {
+	file, err := os.Open(t.ProjectPath + "/go.mod")
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+
+	_, err = file.Seek(7, io.SeekStart)
+	if err != nil {
+		return err
+	}
+
+	fReader := bufio.NewReader(file)
+	t.ProjectName, err = fReader.ReadString('\n')
+	t.ProjectName = t.ProjectName[:len(t.ProjectName)-1]
 
 	return nil
 }
@@ -89,6 +117,14 @@ func (t *Templator) validateTemplate() error {
 	}
 	if !exists {
 		return errors.New("repo path does not exist")
+	}
+
+	exists, err = t.pathExists(t.ProjectPath + t.Template.Mapper)
+	if err != nil {
+		return err
+	}
+	if !exists {
+		return errors.New("mapper path does not exist")
 	}
 
 	return nil

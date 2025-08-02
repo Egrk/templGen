@@ -9,9 +9,8 @@ import (
 var modelSample = []byte(`
 {
 	"name": "User",
-	"fields": ["ID", "Names", "IsActive", "Count"],
+	"fields": ["Names", "IsActive", "Count"],
 	"fields_type": {
-		"ID": "int64",
 		"Names": "string",
 		"IsActive": "bool",
 		"Count": "*int"
@@ -19,7 +18,7 @@ var modelSample = []byte(`
 }`)
 
 func main() {
-	templ, err := templator.NewTemplator("D:\\Projects\\Go\\testproject")
+	templ, err := templator.NewTemplator("/home/egrk/projects/testproject") // TODO: Путь до проекта вынести в конфиг
 	if err != nil {
 		fmt.Println(err)
 		return

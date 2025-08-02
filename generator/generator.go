@@ -11,6 +11,7 @@ import (
 )
 
 type structModel struct {
+	ProjectName string
 	Name        string `json:"name"`
 	NameSnake   string
 	FieldsType  map[string]string `json:"fields_type"`
@@ -113,18 +114,24 @@ func (g *Generator) Generate(jsonModel []byte) error {
 	if err != nil {
 		return fmt.Errorf("failed to read template file: %w", err)
 	}
+	mapperTemplateBytes, err := os.ReadFile("generator/templates/mapper.tmpl")
+	if err != nil {
+		return fmt.Errorf("failed to read template file: %w", err)
+	}
 
 	structTemplate := string(structTemplateBytes)
 	controllerTemplate := string(controllerTemplateBytes)
 	queryTemplate := string(queryTemplateBytes)
 	repoTemplate := string(repoTemplateBytes)
 	serviceTemplate := string(serviceTemplateBytes)
+	mapperTemplate := string(mapperTemplateBytes)
 
 	structMust := template.Must(template.New("struct").Funcs(funcMap).Parse(structTemplate))
 	controllerMust := template.Must(template.New("controller").Funcs(funcMap).Parse(controllerTemplate))
 	queryMust := template.Must(template.New("query").Funcs(funcMap).Parse(queryTemplate))
 	repoMust := template.Must(template.New("repo").Funcs(funcMap).Parse(repoTemplate))
 	serviceMust := template.Must(template.New("service").Funcs(funcMap).Parse(serviceTemplate))
+	mapperMust := template.Must(template.New("mapper").Funcs(funcMap).Parse(mapperTemplate))
 
 	structPath := g.templ.ProjectPath + fmt.Sprintf("%s/%s.go", g.templ.Template.Model, model.NameSnake)
 	file, err := os.Create(structPath)
@@ -196,6 +203,20 @@ func (g *Generator) Generate(jsonModel []byte) error {
 		return fmt.Errorf("failed to execute template: %w", err)
 	}
 
+	mapperPath := g.templ.ProjectPath + fmt.Sprintf("%s/%s.go", g.templ.Template.Mapper, model.NameSnake)
+	mapperFile, err := os.Create(mapperPath)
+	if err != nil {
+		return fmt.Errorf("failed to create file: %w", err)
+	}
+	defer mapperFile.Close()
+
+	err = mapperMust.ExecuteTemplate(mapperFile, "mapper", model)
+	if err != nil {
+		mapperFile.Close()
+		os.Remove(mapperPath)
+		return fmt.Errorf("failed to execute template: %w", err)
+	}
+
 	return nil
 }
 
@@ -216,6 +237,7 @@ func (g *Generator) getStructModel(jsonModel []byte) (*structModel, error) {
 	for i, field := range model.Fields {
 		model.FieldsSnake[i] = g.toSnakeCase(field)
 	}
+	model.ProjectName = g.templ.ProjectName
 
 	return &model, nil
 }
