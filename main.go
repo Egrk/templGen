@@ -1,9 +1,7 @@
 package main
 
 import (
-	"fmt"
-	"templegen/generator"
-	"templegen/templator"
+	"log"
 )
 
 var modelSample = []byte(`
@@ -18,21 +16,31 @@ var modelSample = []byte(`
 }`)
 
 func main() {
-	templ, err := templator.NewTemplator("/home/egrk/projects/testproject") // TODO: Путь до проекта вынести в конфиг
+	server, err := NewServer()
 	if err != nil {
-		fmt.Println(err)
-		return
-	}
-	fmt.Println("all good!")
-	gen, err := generator.NewGeneretor(*templ)
-	if err != nil {
-		fmt.Println(err)
-		return
+		log.Fatal(err)
 	}
 
-	err = gen.Generate(modelSample)
+	err = server.Serve()
 	if err != nil {
-		fmt.Println(err)
-		return
+		log.Fatal(err)
 	}
+
+	// templ, err := templator.NewAnalyzer("/home/egrk/projects/testproject") // TODO: Путь до проекта вынести в конфиг
+	// if err != nil {
+	// 	fmt.Println(err)
+	// 	return
+	// }
+	// fmt.Println("all good!")
+	// gen, err := generator.NewGenerator(*templ)
+	// if err != nil {
+	// 	fmt.Println(err)
+	// 	return
+	// }
+
+	// err = gen.Generate(modelSample)
+	// if err != nil {
+	// 	fmt.Println(err)
+	// 	return
+	// }
 }
