@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <script
+            src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.6/dist/htmx.js"
+            integrity="sha384-ksKjJrwjL5VxqAkAZAVOPXvMkwAykMaNYegdixAESVr+KqLkKE8XBDoZuwyWVUDv"
+            crossorigin="anonymous"
+        ></script>
+        <title>TemplGen</title>
+    </head>
+    <body>
+        <h1>Routes</h1>
+
+        <form action="/set-struct" method="post" name="myForm">
+            <p>
+                <label for="model">Model</label>
+                <input type="text" name="model" id="model" />
+            </p>
+
+            <p>
+                <label for="controller">Controller</label>
+                <input type="text" name="controller" id="controller" />
+            </p>
+
+            <p>
+                <label for="service">Service</label>
+                <input type="text" name="service" id="service" />
+            </p>
+
+            <p>
+                <label for="repo">Repo</label>
+                <input type="text" name="repo" id="repo" />
+            </p>
+
+            <p>
+                <label for="mapper">Mapper</label>
+                <input type="text" name="mapper" id="mapper" />
+            </p>
+
+            <input value="Submit" type="submit" />
+        </form>
+    </body>
+</html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <script
+            src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.6/dist/htmx.js"
+            integrity="sha384-ksKjJrwjL5VxqAkAZAVOPXvMkwAykMaNYegdixAESVr+KqLkKE8XBDoZuwyWVUDv"
+            crossorigin="anonymous"
+        ></script>
+        <title>TemplGen</title>
+    </head>
+    <body>
+        <div>
+            <h1>Entity</h1>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Type</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <input type="text" />
+                        </td>
+                        <td>
+                            <select name="features">
+                                <option value="feature1">Int</option>
+                                <option value="feature2">Int32</option>
+                                <option value="feature2">String</option>
+                            </select>
+                        </td>
+                        <td>
+                            <button
+                                hx-delete="/todos/{{ .ID }}"
+                                hx-swap="swap:1s"
+                            >
+                                Delete
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <input type="submit" value="Add field" />
+            <input type="submit" value="OK" />
+        </div>
+    </body>
+</html>
