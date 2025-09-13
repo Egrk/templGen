@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 	"strings"
-	"templegen/templator"
+	"templegen/analyzer"
 	"text/template"
 	"unicode"
 )
@@ -75,14 +75,32 @@ func (s *structModel) validateFields() error {
 }
 
 type Generator struct {
-	templ templator.Templator
+	templ                *analyzer.Analyzer
+	IsPathConfirmed      bool
+	IsStructureConfirmed bool
 }
 
-func NewGeneretor(templ templator.Templator) (*Generator, error) {
-	return &Generator{templ: templ}, nil
+func NewGenerator() *Generator {
+	return &Generator{}
+}
+
+func (g *Generator) SetAnalyzer(projectPath string) error {
+	var err error
+	g.templ, err = analyzer.NewAnalyzer(projectPath)
+	if err != nil {
+		return err
+	}
+
+	g.IsPathConfirmed = true
+
+	return nil
 }
 
 func (g *Generator) Generate(jsonModel []byte) error {
+	if !(g.IsPathConfirmed && g.IsStructureConfirmed) {
+		return fmt.Errorf("path or structure not confirmed")
+	}
+	
 	model, err := g.getStructModel(jsonModel)
 	if err != nil {
 		return err
@@ -133,7 +151,7 @@ func (g *Generator) Generate(jsonModel []byte) error {
 	serviceMust := template.Must(template.New("service").Funcs(funcMap).Parse(serviceTemplate))
 	mapperMust := template.Must(template.New("mapper").Funcs(funcMap).Parse(mapperTemplate))
 
-	structPath := g.templ.ProjectPath + fmt.Sprintf("%s/%s.go", g.templ.Template.Model, model.NameSnake)
+	structPath := g.templ.ProjectPath + fmt.Sprintf("%s/%s.go", g.templ.Structure.Model, model.NameSnake)
 	file, err := os.Create(structPath)
 	if err != nil {
 		return fmt.Errorf("failed to create file: %w", err)
@@ -147,7 +165,7 @@ func (g *Generator) Generate(jsonModel []byte) error {
 		return fmt.Errorf("failed to execute template: %w", err)
 	}
 
-	controllerPath := g.templ.ProjectPath + fmt.Sprintf("%s/%s.go", g.templ.Template.Controller, model.NameSnake)
+	controllerPath := g.templ.ProjectPath + fmt.Sprintf("%s/%s.go", g.templ.Structure.Controller, model.NameSnake)
 	controllerFile, err := os.Create(controllerPath)
 	if err != nil {
 		return fmt.Errorf("failed to create file: %w", err)
@@ -161,7 +179,7 @@ func (g *Generator) Generate(jsonModel []byte) error {
 		return fmt.Errorf("failed to execute template: %w", err)
 	}
 
-	queryPath := g.templ.ProjectPath + fmt.Sprintf("%s/%s_queries.go", g.templ.Template.Repo, model.NameSnake)
+	queryPath := g.templ.ProjectPath + fmt.Sprintf("%s/%s_queries.go", g.templ.Structure.Repo, model.NameSnake)
 	queryFile, err := os.Create(queryPath)
 	if err != nil {
 		return fmt.Errorf("failed to create file: %w", err)
@@ -175,7 +193,7 @@ func (g *Generator) Generate(jsonModel []byte) error {
 		return fmt.Errorf("failed to execute template: %w", err)
 	}
 
-	repoPath := g.templ.ProjectPath + fmt.Sprintf("%s/%s.go", g.templ.Template.Repo, model.NameSnake)
+	repoPath := g.templ.ProjectPath + fmt.Sprintf("%s/%s.go", g.templ.Structure.Repo, model.NameSnake)
 	repoFile, err := os.Create(repoPath)
 	if err != nil {
 		return fmt.Errorf("failed to create file: %w", err)
@@ -189,7 +207,7 @@ func (g *Generator) Generate(jsonModel []byte) error {
 		return fmt.Errorf("failed to execute template: %w", err)
 	}
 
-	servicePath := g.templ.ProjectPath + fmt.Sprintf("%s/%s.go", g.templ.Template.Service, model.NameSnake)
+	servicePath := g.templ.ProjectPath + fmt.Sprintf("%s/%s.go", g.templ.Structure.Service, model.NameSnake)
 	serviceFile, err := os.Create(servicePath)
 	if err != nil {
 		return fmt.Errorf("failed to create file: %w", err)
@@ -203,7 +221,7 @@ func (g *Generator) Generate(jsonModel []byte) error {
 		return fmt.Errorf("failed to execute template: %w", err)
 	}
 
-	mapperPath := g.templ.ProjectPath + fmt.Sprintf("%s/%s.go", g.templ.Template.Mapper, model.NameSnake)
+	mapperPath := g.templ.ProjectPath + fmt.Sprintf("%s/%s.go", g.templ.Structure.Mapper, model.NameSnake)
 	mapperFile, err := os.Create(mapperPath)
 	if err != nil {
 		return fmt.Errorf("failed to create file: %w", err)
