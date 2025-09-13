@@ -4,7 +4,7 @@ import (
 	"html/template"
 	"log"
 	"net/http"
-	"path"
+	"templegen/analyzer"
 	"templegen/generator"
 )
 
@@ -30,11 +30,39 @@ func (s *Server) Serve() error {
 
 	mux.HandleFunc("/", s.GetPage)
 	mux.HandleFunc("/set-project", s.SetProjectPath)
+	mux.HandleFunc("/set-struct", s.SetProjectStructure)
+	mux.HandleFunc("/generate", s)
+	log.Println("start listening on 8080")
 	return http.ListenAndServe(":8080", mux)
 }
 
-func (s *Server) SetProjectStructure(w http.ResponseWriter, r *http.Request) {
+func (s *Server) GenerateTemplate(w http.ResponseWriter, r *http.Request) {
 	
+}
+
+func (s *Server) SetProjectStructure(w http.ResponseWriter, r *http.Request) {
+	var entities, service, mapper, controller, repo string
+	entities = r.FormValue("model")
+	service = r.FormValue("service")
+	mapper = r.FormValue("mapper")
+	controller = r.FormValue("controller")
+	repo = r.FormValue("repo")
+	
+	projectStructure := analyzer.Structure{
+		Model: entities,
+		Service: service,
+		Mapper: mapper,
+		Controller: controller,
+		Repo: repo,
+	}
+
+	err := s.Generator.SetStructure(projectStructure)
+	if err != nil {
+		log.Println(err)
+	}
+	log.Println("structure successfully setted")
+
+	s.GetPage(w, r)
 }
 
 func (s *Server) SetProjectPath(w http.ResponseWriter, r *http.Request) {
@@ -47,6 +75,7 @@ func (s *Server) SetProjectPath(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
+	log.Printf("path %s setted", path)
 
 	s.GetPage(w, r)
 }
@@ -58,7 +87,7 @@ func (s *Server) GetPage(w http.ResponseWriter, r *http.Request) {
 
 	case s.Generator.IsPathConfirmed:
 		// return project page
-
+		s.tmpl.ExecuteTemplate(w, "project_page.html", nil)
 	default:
 		// return main page
 		s.tmpl.ExecuteTemplate(w, "main.html", nil)
