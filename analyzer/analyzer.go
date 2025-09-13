@@ -1,4 +1,4 @@
-package templator
+package analyzer
 
 import (
 	"bufio"
@@ -6,13 +6,9 @@ import (
 	"io"
 	"io/fs"
 	"os"
-
-	"gopkg.in/yaml.v3"
 )
 
-const templatePath = "./projectTemplate.yaml"
-
-type Template struct {
+type Structure struct {
 	Model      string
 	Controller string
 	Service    string
@@ -20,46 +16,30 @@ type Template struct {
 	Mapper     string
 }
 
-type Templator struct {
+type Analyzer struct {
 	ProjectPath string
 	ProjectName string
-	Template    Template
+	Structure   Structure
 }
 
-func NewTemplator(projectPath string) (*Templator, error) {
-	templator := &Templator{
+func NewAnalyzer(projectPath string) (*Analyzer, error) {
+	analyzer := &Analyzer{
 		ProjectPath: projectPath,
 	}
-	if templator.ProjectPath[len(templator.ProjectPath)-1] != '/' {
-		templator.ProjectPath += "/"
+	if analyzer.ProjectPath[len(analyzer.ProjectPath)-1] != '/' {
+		analyzer.ProjectPath += "/"
 	}
-	err := templator.getTemplate()
+	err := analyzer.getProjectName()
 	if err != nil {
 		return nil, err
 	}
 
-	return templator, nil
+	return analyzer, nil
 }
 
-func (t *Templator) getTemplate() error {
-	file, err := os.ReadFile(templatePath)
-	if err != nil {
-		return err
-	}
-
-	template := Template{}
-	err = yaml.Unmarshal(file, &template)
-	if err != nil {
-		return err
-	}
-
-	t.Template = template
-	err = t.validateTemplate()
-	if err != nil {
-		return err
-	}
-	
-	err = t.getProjectName()
+func (t *Analyzer) SetStructure(structure Structure) error {
+	t.Structure = structure
+	err := t.validateStructure()
 	if err != nil {
 		return err
 	}
@@ -67,7 +47,7 @@ func (t *Templator) getTemplate() error {
 	return nil
 }
 
-func (t *Templator) getProjectName() error {
+func (t *Analyzer) getProjectName() error {
 	file, err := os.Open(t.ProjectPath + "/go.mod")
 	if err != nil {
 		return err
@@ -86,8 +66,8 @@ func (t *Templator) getProjectName() error {
 	return nil
 }
 
-func (t *Templator) validateTemplate() error {
-	exists, err := t.pathExists(t.ProjectPath + t.Template.Model)
+func (t *Analyzer) validateStructure() error {
+	exists, err := t.pathExists(t.ProjectPath + t.Structure.Model)
 	if err != nil {
 		return err
 	}
@@ -95,7 +75,7 @@ func (t *Templator) validateTemplate() error {
 		return errors.New("model path does not exist")
 	}
 
-	exists, err = t.pathExists(t.ProjectPath + t.Template.Controller)
+	exists, err = t.pathExists(t.ProjectPath + t.Structure.Controller)
 	if err != nil {
 		return err
 	}
@@ -103,7 +83,7 @@ func (t *Templator) validateTemplate() error {
 		return errors.New("controller path does not exist")
 	}
 
-	exists, err = t.pathExists(t.ProjectPath + t.Template.Service)
+	exists, err = t.pathExists(t.ProjectPath + t.Structure.Service)
 	if err != nil {
 		return err
 	}
@@ -111,7 +91,7 @@ func (t *Templator) validateTemplate() error {
 		return errors.New("service path does not exist")
 	}
 
-	exists, err = t.pathExists(t.ProjectPath + t.Template.Repo)
+	exists, err = t.pathExists(t.ProjectPath + t.Structure.Repo)
 	if err != nil {
 		return err
 	}
@@ -119,7 +99,7 @@ func (t *Templator) validateTemplate() error {
 		return errors.New("repo path does not exist")
 	}
 
-	exists, err = t.pathExists(t.ProjectPath + t.Template.Mapper)
+	exists, err = t.pathExists(t.ProjectPath + t.Structure.Mapper)
 	if err != nil {
 		return err
 	}
@@ -130,7 +110,7 @@ func (t *Templator) validateTemplate() error {
 	return nil
 }
 
-func (t *Templator) pathExists(path string) (bool, error) {
+func (t *Analyzer) pathExists(path string) (bool, error) {
 	_, err := os.Stat(path)
 	if err == nil {
 		return true, nil
