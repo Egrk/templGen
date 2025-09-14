@@ -31,7 +31,8 @@ func (s *Server) Serve() error {
 	mux.HandleFunc("/", s.GetPage)
 	mux.HandleFunc("/set-project", s.SetProjectPath)
 	mux.HandleFunc("/set-struct", s.SetProjectStructure)
-	mux.HandleFunc("/generate", s)
+	mux.HandleFunc("/add-field", s.AddField)
+	mux.HandleFunc("/generate", s.GenerateTemplate)
 	log.Println("start listening on 8080")
 	return http.ListenAndServe(":8080", mux)
 }
@@ -62,7 +63,12 @@ func (s *Server) SetProjectStructure(w http.ResponseWriter, r *http.Request) {
 	}
 	log.Println("structure successfully setted")
 
-	s.GetPage(w, r)
+	for i := 0; i < len(esd.FieldName); i++ {
+		s.Fields = append(s.Fields, Entity{
+			Name: esd.FieldName[i],
+			Type: esd.Types[i],
+		})
+	}
 }
 
 func (s *Server) SetProjectPath(w http.ResponseWriter, r *http.Request) {
@@ -81,6 +87,7 @@ func (s *Server) SetProjectPath(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) GetPage(w http.ResponseWriter, r *http.Request) {
+	tmpl := template.Must(template.ParseFiles("front/main.html"))
 	switch {
 	case s.Generator.IsStructureConfirmed && s.Generator.IsPathConfirmed:
 		// return generate page
