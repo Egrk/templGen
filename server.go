@@ -11,6 +11,7 @@ import (
 type Server struct {
 	Generator *generator.Generator
 	tmpl      *template.Template
+	Fields    []Entity
 }
 
 func NewServer() (*Server, error) {
