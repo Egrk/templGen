@@ -1,10 +1,13 @@
 package main
 
 import (
+	"encoding/json"
+	"fmt"
 	"html/template"
+	"io"
 	"log"
 	"net/http"
-	"templegen/analyzer"
+	"os"
 	"templegen/generator"
 )
 
@@ -99,6 +102,11 @@ func (s *Server) GetPage(w http.ResponseWriter, r *http.Request) {
 		s.tmpl.ExecuteTemplate(w, "project_page.html", nil)
 	default:
 		// return main page
-		s.tmpl.ExecuteTemplate(w, "main.html", nil)
+		fileByte, err := os.ReadFile("front/path_page.html")
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		tmpl.Execute(w, template.HTML(fileByte))
 	}
 }
