@@ -73,8 +73,9 @@ func (s *Server) SetProjectStructure(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) SetProjectPath(w http.ResponseWriter, r *http.Request) {
-	var path string
-	path = r.FormValue("path")
+	tmpl := template.Must(template.ParseFiles("front/project_page.html"))
+	tmpl.Execute(w, nil)
+}
 
 	log.Println(path)
 	err := s.Generator.SetAnalyzer(path)
