@@ -1,50 +1,59 @@
-<!doctype html>
-<html lang="ru">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <script
-            src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.6/dist/htmx.js"
-            integrity="sha384-ksKjJrwjL5VxqAkAZAVOPXvMkwAykMaNYegdixAESVr+KqLkKE8XBDoZuwyWVUDv"
-            crossorigin="anonymous"
-        ></script>
-        <title>TemplGen</title>
-    </head>
-    <body>
-        <div>
-            <h1>Entity</h1>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Name</th>
-                        <th>Type</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>
-                            <input type="text" />
-                        </td>
-                        <td>
-                            <select name="features">
-                                <option value="feature1">Int</option>
-                                <option value="feature2">Int32</option>
-                                <option value="feature2">String</option>
-                            </select>
-                        </td>
-                        <td>
-                            <button
-                                hx-delete="/todos/{{ .ID }}"
-                                hx-swap="swap:1s"
-                            >
-                                Delete
-                            </button>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-            <input type="submit" value="Add field" />
-            <input type="submit" value="OK" />
-        </div>
-    </body>
-</html>
+<h1>Entity</h1>
+<form id="field-data" hx-post="/generate" hx-ext="json-enc">
+    <table id="field-list" class="w-1/2 mx-auto mt-4 border border-gray-300">
+        <thead>
+            <tr class="border border-gray-300">
+                <th class="px-4 py-2">Name</th>
+                <th class="px-4 py-2">Type</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{ range .fields }}
+            <tr class="border border-gray-300">
+                <td class="px-4 py-2">
+                    <input name="fieldName" type="text" value="{{ .Name }}"/>
+                </td>
+                <td class="px-4 py-2">
+                    <select name="types">
+                        <option value="int" {{if eq .Type "Int"}}selected{{else}}{{end}}>Int</option>
+                        <option value="int8" {{if eq .Type "Int8"}}selected{{else}}{{end}}>Int8</option>
+                        <option value="int16" {{if eq .Type "Int16"}}selected{{else}}{{end}}>Int16</option>
+                        <option value="int32" {{if eq .Type "Int32"}}selected{{else}}{{end}}>Int32</option>
+                        <option value="int64" {{if eq .Type "Int64"}}selected{{else}}{{end}}>Int64</option>
+                        <option value="uint" {{if eq .Type "UInt"}}selected{{else}}{{end}}>UInt</option>
+                        <option value="uint8" {{if eq .Type "UInt8"}}selected{{else}}{{end}}>UInt8</option>
+                        <option value="uint16" {{if eq .Type "UInt16"}}selected{{else}}{{end}}>UInt16</option>
+                        <option value="uint32" {{if eq .Type "UInt32"}}selected{{else}}{{end}}>UInt32</option>
+                        <option value="uint64" {{if eq .Type "UInt64"}}selected{{else}}{{end}}>UInt64</option>
+                        <option value="uintptr" {{if eq .Type "UIntPtr"}}selected{{else}}{{end}}>UIntPtr</option>
+                        <option value="byte" {{if eq .Type "Byte"}}selected{{else}}{{end}}>Byte</option>
+                        <option value="rune" {{if eq .Type "Rune"}}selected{{else}}{{end}}>Rune</option>
+                        <option value="float32" {{if eq .Type "Float32"}}selected{{else}}{{end}}>Float32</option>
+                        <option value="float64" {{if eq .Type "Float64"}}selected{{else}}{{end}}>Float64</option>
+                        <option value="complex64" {{if eq .Type "Complex64"}}selected{{else}}{{end}}>Complex64</option>
+                        <option value="complex128" {{if eq .Type "Complex128"}}selected{{else}}{{end}}>Complex128</option>
+                        <option value="string" {{if eq .Type "String"}}selected{{else}}{{end}}>String</option>
+                        <option value="bool" {{if eq .Type "Bool"}}selected{{else}}{{end}}>Bool</option>
+                    </select>
+                </td>
+                <td class="px-4 py-2">
+                    <button
+                        class="bg-red-500 hover:bg-red-700 text-white font-bold py-1 px-2 rounded"
+                    >
+                        Delete
+                    </button>
+                </td>
+            </tr>
+            {{ end }}
+        </tbody>
+    </table>
+    <input type="submit" value="OK" class="btn primary">
+</form>
+<form hx-post="/add-field" hx-target="#field-list" hx-swap="beforeend">
+    <button
+        type="submit"
+        class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+    >
+        Add Field
+    </button>
+</form>

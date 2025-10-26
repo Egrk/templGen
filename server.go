@@ -88,7 +88,11 @@ func (s *Server) SetProjectPath(w http.ResponseWriter, r *http.Request) {
 	}
 	log.Printf("path %s setted", path)
 
-	s.GetPage(w, r)
+func (s *Server) SetProjectStructure(w http.ResponseWriter, r *http.Request) {
+	tmpl := template.Must(template.ParseFiles("front/entity_page.html"))
+	tmpl.Execute(w, map[string][]Entity{
+		"fields": s.Fields,
+	})
 }
 
 func (s *Server) GetPage(w http.ResponseWriter, r *http.Request) {
