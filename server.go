@@ -80,13 +80,10 @@ func (s *Server) SetProjectPath(w http.ResponseWriter, r *http.Request) {
 	tmpl.Execute(w, nil)
 }
 
-	log.Println(path)
-	err := s.Generator.SetAnalyzer(path)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
-		return
-	}
-	log.Printf("path %s setted", path)
+func (s *Server) AddField(w http.ResponseWriter, r *http.Request) {
+	tmpl := template.Must(template.ParseFiles("front/entity_row.html"))
+	tmpl.Execute(w, nil)
+}
 
 func (s *Server) SetProjectStructure(w http.ResponseWriter, r *http.Request) {
 	tmpl := template.Must(template.ParseFiles("front/entity_page.html"))
