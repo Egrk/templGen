@@ -11,6 +11,12 @@ import (
 	"templegen/generator"
 )
 
+// Перенести в отдельный файл или еще куда
+type Entity struct {
+	Name string
+	Type string
+}
+
 type Server struct {
 	Generator *generator.Generator
 	tmpl      *template.Template
@@ -42,30 +48,22 @@ func (s *Server) Serve() error {
 }
 
 func (s *Server) GenerateTemplate(w http.ResponseWriter, r *http.Request) {
-	
-}
-
-func (s *Server) SetProjectStructure(w http.ResponseWriter, r *http.Request) {
-	var entities, service, mapper, controller, repo string
-	entities = r.FormValue("model")
-	service = r.FormValue("service")
-	mapper = r.FormValue("mapper")
-	controller = r.FormValue("controller")
-	repo = r.FormValue("repo")
-	
-	projectStructure := analyzer.Structure{
-		Model: entities,
-		Service: service,
-		Mapper: mapper,
-		Controller: controller,
-		Repo: repo,
-	}
-
-	err := s.Generator.SetStructure(projectStructure)
+	defer r.Body.Close()
+	esd := struct {
+		FieldName []string `json:"fieldName"`
+		Types     []string `json:"types"`
+	}{}
+	dataBytes, err := io.ReadAll(r.Body)
 	if err != nil {
-		log.Println(err)
+		fmt.Println(err)
+		return
 	}
-	log.Println("structure successfully setted")
+
+	err = json.Unmarshal(dataBytes, &esd)
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
 
 	for i := 0; i < len(esd.FieldName); i++ {
 		s.Fields = append(s.Fields, Entity{
