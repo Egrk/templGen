@@ -1,5 +1,16 @@
 <h1>Entity</h1>
 <form id="field-data" hx-post="/generate" hx-ext="json-enc">
+    <p>
+        <label for="name">Entity name</label>
+        <input
+            type="text"
+            name="name"
+            id="name"
+            placeholder="Name"
+            class="border border-gray-300 p-2 rounded"
+            value="{{ .entity.Name }}"
+        />
+    </p>
     <table id="field-list" class="w-1/2 mx-auto mt-4 border border-gray-300">
         <thead>
             <tr class="border border-gray-300">
@@ -8,7 +19,7 @@
             </tr>
         </thead>
         <tbody>
-            {{ range .fields }}
+            {{ range .entity.Fields }}
             <tr class="border border-gray-300">
                 <td class="px-4 py-2">
                     <input name="fieldName" type="text" value="{{ .Name }}"/>
@@ -47,7 +58,12 @@
             {{ end }}
         </tbody>
     </table>
-    <input type="submit" value="OK" class="btn primary">
+    <button
+        type="submit"
+        class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+    >
+        Submit
+    </button>
 </form>
 <form hx-post="/add-field" hx-target="#field-list" hx-swap="beforeend">
     <button

@@ -13,6 +13,11 @@ import (
 
 // Перенести в отдельный файл или еще куда
 type Entity struct {
+	Name   string
+	Fields []Field
+}
+
+type Field struct {
 	Name string
 	Type string
 }
@@ -20,7 +25,7 @@ type Entity struct {
 type Server struct {
 	Generator *generator.Generator
 	tmpl      *template.Template
-	Fields    []Entity
+	Entity    Entity
 }
 
 func NewServer() (*Server, error) {
@@ -50,6 +55,7 @@ func (s *Server) Serve() error {
 func (s *Server) GenerateTemplate(w http.ResponseWriter, r *http.Request) {
 	defer r.Body.Close()
 	esd := struct {
+		Name      string   `json:"name"`
 		FieldName []string `json:"fieldName"`
 		Types     []string `json:"types"`
 	}{}
@@ -65,8 +71,10 @@ func (s *Server) GenerateTemplate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	s.Entity.Name = esd.Name
+
 	for i := 0; i < len(esd.FieldName); i++ {
-		s.Fields = append(s.Fields, Entity{
+		s.Entity.Fields = append(s.Entity.Fields, Field{
 			Name: esd.FieldName[i],
 			Type: esd.Types[i],
 		})
@@ -85,8 +93,8 @@ func (s *Server) AddField(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) SetProjectStructure(w http.ResponseWriter, r *http.Request) {
 	tmpl := template.Must(template.ParseFiles("front/entity_page.html"))
-	tmpl.Execute(w, map[string][]Entity{
-		"fields": s.Fields,
+	tmpl.Execute(w, map[string]Entity{
+		"entity": s.Entity,
 	})
 }
 
