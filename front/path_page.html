@@ -1,28 +1,26 @@
 <h1>TemplGen</h1>
-<div hx-ext="response-targets">
-    <form
-        hx-post="/set-project"
-        hx-target="#main-body"
-        hx-target-error="#errors-field"
-        hx-swap="innerHTML"
-    >
-        <p>
-            <label for="project_path">Project path:</label>
-            <input
-                type="text"
-                name="path"
-                id="ppath"
-                placeholder="Path"
-                class="border border-gray-300 p-2 rounded"
-            />
-        </p>
+<form
+    hx-post="/set-project"
+    hx-target="#main-body"
+    hx-target-error="#errors-field"
+    hx-swap="innerHTML"
+>
+    <p>
+        <label for="project_path">Project path:</label>
+        <input
+            type="text"
+            name="path"
+            id="ppath"
+            placeholder="Path"
+            class="border border-gray-300 p-2 rounded"
+        />
+    </p>
 
-        <button
-            type="submit"
-            class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
-        >
-            Submit
-        </button>
-    </form>
-    <div id="errors-field">someinfo</div>
-</div>
+    <button
+        type="submit"
+        class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+    >
+        Submit
+    </button>
+</form>
+<div id="errors-field">someinfo</div>

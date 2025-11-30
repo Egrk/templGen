@@ -83,10 +83,9 @@ func (s *Server) GenerateTemplate(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) SetProjectPath(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(500)
-	tmpl := template.Must(template.ParseFiles("front/error.html"))
-	tmpl.Execute(w, "failed validation")
+	w.Write([]byte("failed validation"))
 	return
-	tmpl = template.Must(template.ParseFiles("front/project_page.html"))
+	tmpl := template.Must(template.ParseFiles("front/project_page.html"))
 	tmpl.Execute(w, nil)
 }
 

@@ -13,10 +13,11 @@
         ></script>
         <title>TemplGen</title>
     </head>
-    <body id="main-body" class="text-center flex flex-col w-full gap-6 mt-10">
+    <body
+        id="main-body"
+        class="text-center flex flex-col w-full gap-6 mt-10"
+        hx-ext="response-targets"
+    >
         {{ . }}
     </body>
-    <div hx-ext="response-targets">
-        <div id="errors-field"></div>
-    </div>
 </html>
