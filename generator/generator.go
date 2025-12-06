@@ -75,7 +75,7 @@ func (s *structModel) validateFields() error {
 }
 
 type Generator struct {
-	analyzer                *analyzer.Analyzer
+	analyzer             *analyzer.Analyzer
 	IsPathConfirmed      bool
 	IsStructureConfirmed bool
 }
@@ -111,7 +111,7 @@ func (g *Generator) Generate(jsonModel []byte) error {
 	if !(g.IsPathConfirmed && g.IsStructureConfirmed) {
 		return fmt.Errorf("path or structure not confirmed")
 	}
-	
+
 	model, err := g.getStructModel(jsonModel)
 	if err != nil {
 		return err

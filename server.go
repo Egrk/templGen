@@ -82,11 +82,29 @@ func (s *Server) GenerateTemplate(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) SetProjectPath(w http.ResponseWriter, r *http.Request) {
-	w.WriteHeader(500)
-	w.Write([]byte("failed validation"))
-	return
+	path := r.FormValue("path")
+	if path == "" {
+		s.setError(w, http.StatusBadRequest, "wrong path to project")
+		return
+	}
+
+	err := s.Generator.SetAnalyzer(path)
+	if err != nil {
+		s.setError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+
 	tmpl := template.Must(template.ParseFiles("front/project_page.html"))
 	tmpl.Execute(w, nil)
+}
+
+func (s *Server) setError(w http.ResponseWriter, code int, errDescription string) {
+	w.WriteHeader(code)
+	if errDescription == "" {
+		w.Write([]byte("internal error"))
+		return
+	}
+	w.Write([]byte(errDescription))
 }
 
 func (s *Server) AddField(w http.ResponseWriter, r *http.Request) {
