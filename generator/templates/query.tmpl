@@ -2,7 +2,7 @@ package repo
 
 const (
     create{{.Name}}Query = `
-    INSERT INTO "{{.NameSnake}}" ({{ range $index, $field := .FieldsSnake }}{{ if eq $index 1 }}{{ $field }}{{else}}, {{ $field }}{{ end }}{{ end }}) VALUES ({{ range $index := len .FieldsSnake }}{{if eq $index 1 }}${{$index}}{{else if $index }}, ${{$index}}{{ end }}{{ end }}) RETURNING id`
+    INSERT INTO "{{.NameSnake}}" ({{ range $index, $field := .FieldsSnake }}{{ if eq $index 0 }}{{ $field }}{{else}}, {{ $field }}{{ end }}{{ end }}) VALUES ({{ range $index := len .FieldsSnake }}{{if eq $index 0 }}${{add $index 1}}{{else}}, ${{add $index 1}}{{ end }}{{ end }}) RETURNING id`
 
     update{{.Name}}Query = `
     UPDATE "{{.NameSnake}}" SET {{ range $index, $value := .FieldsSnake }}{{ if gt $index 0 }}{{if eq $index 1}}{{$value}} = ${{add $index 1}}{{else}}, {{$value}} = ${{add $index 1}}{{ end }}{{ end }}{{ end }} WHERE id = $1 AND deleted_at IS NULL`
