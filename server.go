@@ -58,13 +58,13 @@ func (s *Server) GenerateTemplate(w http.ResponseWriter, r *http.Request) {
 	model := generator.ParseStruct{}
 	dataBytes, err := io.ReadAll(r.Body)
 	if err != nil {
-		fmt.Println(err)
+		s.setError(w, http.StatusBadRequest, err.Error())
 		return
 	}
 
-	err = json.Unmarshal(dataBytes, &esd)
+	err = json.Unmarshal(dataBytes, &model)
 	if err != nil {
-		fmt.Println(err)
+		s.setError(w, http.StatusBadRequest, err.Error())
 		return
 	}
 
@@ -104,6 +104,7 @@ func (s *Server) SetProjectPath(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) setError(w http.ResponseWriter, code int, errDescription string) {
+	fmt.Println(errDescription)
 	w.WriteHeader(code)
 	if errDescription == "" {
 		w.Write([]byte("internal error"))
