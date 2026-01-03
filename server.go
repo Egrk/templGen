@@ -113,6 +113,26 @@ func (s *Server) AddField(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) SetProjectStructure(w http.ResponseWriter, r *http.Request) {
+	defer r.Body.Close()
+	structure := analyzer.Structure{}
+	dataBytes, err := io.ReadAll(r.Body)
+	if err != nil {
+		s.setError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	err = json.Unmarshal(dataBytes, &structure)
+	if err != nil {
+		s.setError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	err = s.Generator.SetStructure(structure)
+	if err != nil {
+		s.setError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+
 	tmpl := template.Must(template.ParseFiles("front/entity_page.html"))
 	tmpl.Execute(w, map[string]Entity{
 		"entity": s.Entity,

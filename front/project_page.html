@@ -1,59 +1,78 @@
 <h1>Routes</h1>
-<form hx-post="/set-struct" hx-target="#main-body" hx-swap="innerHTML">
-    <p>
-        <label for="Model">Model</label>
-        <input
-            type="text"
-            name="Model"
-            id="Model"
-            placeholder="Path"
-            class="border border-gray-300 p-2 rounded"
-        />
-    </p>
-
-    <p>
-        <label for="Controller">Controller</label>
-        <input
-            type="text"
-            name="Controller"
-            id="Controller"
-            placeholder="Path"
-            class="border border-gray-300 p-2 rounded"
-        />
-    </p>
-
-    <p>
-        <label for="Service">Service</label>
-        <input
-            type="text"
-            name="Service"
-            id="Service"
-            placeholder="Path"
-            class="border border-gray-300 p-2 rounded"
-        />
-    </p>
-
-    <p>
-        <label for="Repo">Repo</label>
-        <input
-            type="text"
-            name="Repo"
-            id="Repo"
-            placeholder="Path"
-            class="border border-gray-300 p-2 rounded"
-        />
-    </p>
-
-    <p>
-        <label for="Mapper">Mapper</label>
-        <input
-            type="text"
-            name="Mapper"
-            id="Mapper"
-            placeholder="Path"
-            class="border border-gray-300 p-2 rounded"
-        />
-    </p>
+<form
+    hx-post="/set-struct"
+    hx-target="#main-body"
+    hx-target-error="#errors-field"
+    hx-swap="innerHTML"
+    hx-ext="json-enc"
+>
+    <table id="path-list" class="w-1/2 mx-auto mt-4 border border-gray-300">
+        <tr class="border border-gray-300">
+            <td class="px-4 py-2">
+                <label for="Model">Model</label>
+            </td>
+            <td class="px-4 py-2">
+                <input
+                    type="text"
+                    name="model"
+                    placeholder="Path"
+                    class="border border-gray-300 p-2 rounded"
+                />
+            </td>
+        </tr>
+        <tr class="border border-gray-300">
+            <td class="px-4 py-2">
+                <label for="Controller">Controller</label>
+            </td>
+            <td class="px-4 py-2">
+                <input
+                    type="text"
+                    name="controller"
+                    placeholder="Path"
+                    class="border border-gray-300 p-2 rounded"
+                />
+            </td>
+        </tr>
+        <tr class="border border-gray-300">
+            <td class="px-4 py-2">
+                <label for="Service">Service</label>
+            </td>
+            <td class="px-4 py-2">
+                <input
+                    type="text"
+                    name="service"
+                    placeholder="Path"
+                    class="border border-gray-300 p-2 rounded"
+                />
+            </td>
+        </tr>
+        <tr class="border border-gray-300">
+            <td class="px-4 py-2">
+                <label for="Repo">Repo</label>
+            </td>
+            <td class="px-4 py-2">
+                <input
+                    type="text"
+                    name="repo"
+                    placeholder="Path"
+                    class="border border-gray-300 p-2 rounded"
+                />
+            </td>
+        </tr>
+        <tr class="border border-gray-300">
+            <td class="px-4 py-2">
+                <label for="Mapper">Mapper</label>
+            </td>
+            <td class="px-4 py-2">
+                <input
+                    type="text"
+                    name="mapper"
+                    placeholder="Path"
+                    class="border border-gray-300 p-2 rounded"
+                />
+            </td>
+        </tr>
+    </table>
 
     <button
         type="submit"
@@ -62,3 +81,4 @@
         Submit
     </button>
 </form>
+<div id="errors-field"></div>

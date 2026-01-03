@@ -9,11 +9,11 @@ import (
 )
 
 type Structure struct {
-	Model      string
-	Controller string
-	Service    string
-	Repo       string
-	Mapper     string
+	Model      string `json:"model"`
+	Controller string `json:"controller"`
+	Service    string `json:"service"`
+	Repo       string `json:"repo"`
+	Mapper     string `json:"mapper"`
 }
 
 type Analyzer struct {

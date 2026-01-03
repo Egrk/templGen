@@ -1,7 +1,6 @@
 package generator
 
 import (
-	"encoding/json"
 	"fmt"
 	"os"
 	"strings"
@@ -12,11 +11,17 @@ import (
 
 type structModel struct {
 	ProjectName string
-	Name        string `json:"name"`
+	Name        string
 	NameSnake   string
-	FieldsType  map[string]string `json:"fields_type"`
-	Fields      []string          `json:"fields"`
+	FieldsType  map[string]string
+	Fields      []string
 	FieldsSnake []string
+}
+
+type ParseStruct struct {
+	Name      string   `json:"name"`
+	FieldName []string `json:"fieldName"`
+	Types     []string `json:"types"`
 }
 
 func (s *structModel) validateFields() error {
@@ -107,12 +112,12 @@ func (g *Generator) SetAnalyzer(projectPath string) error {
 	return nil
 }
 
-func (g *Generator) Generate(jsonModel []byte) error {
+func (g *Generator) Generate(parseModel ParseStruct) error {
 	if !(g.IsPathConfirmed && g.IsStructureConfirmed) {
 		return fmt.Errorf("path or structure not confirmed")
 	}
 
-	model, err := g.getStructModel(jsonModel)
+	model, err := g.getStructModel(parseModel)
 	if err != nil {
 		return err
 	}
@@ -249,14 +254,18 @@ func (g *Generator) Generate(jsonModel []byte) error {
 	return nil
 }
 
-func (g *Generator) getStructModel(jsonModel []byte) (*structModel, error) {
-	model := structModel{}
-	err := json.Unmarshal(jsonModel, &model)
-	if err != nil {
-		return nil, err
+func (g *Generator) getStructModel(parseModel ParseStruct) (*structModel, error) {
+	fieldsType := map[string]string{}
+	for idx := range parseModel.FieldName {
+		fieldsType[parseModel.FieldName[idx]] = parseModel.Types[idx]
+	}
+	model := structModel{
+		Name:       parseModel.Name,
+		Fields:     parseModel.FieldName,
+		FieldsType: fieldsType,
 	}
 
-	err = model.validateFields()
+	err := model.validateFields()
 	if err != nil {
 		return nil, err
 	}
