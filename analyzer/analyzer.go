@@ -61,7 +61,15 @@ func (t *Analyzer) getProjectName() error {
 
 	fReader := bufio.NewReader(file)
 	t.ProjectName, err = fReader.ReadString('\n')
-	t.ProjectName = t.ProjectName[:len(t.ProjectName)-1]
+	if err != nil {
+		return err
+	}
+
+	if t.ProjectName[len(t.ProjectName)-2:] == "\r\n" {
+		t.ProjectName = t.ProjectName[:len(t.ProjectName)-2]
+	} else {
+		t.ProjectName = t.ProjectName[:len(t.ProjectName)-1]
+	}
 
 	return nil
 }
