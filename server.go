@@ -8,6 +8,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"templegen/analyzer"
 	"templegen/generator"
 )
 
@@ -54,11 +55,7 @@ func (s *Server) Serve() error {
 
 func (s *Server) GenerateTemplate(w http.ResponseWriter, r *http.Request) {
 	defer r.Body.Close()
-	esd := struct {
-		Name      string   `json:"name"`
-		FieldName []string `json:"fieldName"`
-		Types     []string `json:"types"`
-	}{}
+	model := generator.ParseStruct{}
 	dataBytes, err := io.ReadAll(r.Body)
 	if err != nil {
 		fmt.Println(err)
@@ -71,14 +68,22 @@ func (s *Server) GenerateTemplate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	s.Entity.Name = esd.Name
+	s.Entity.Name = model.Name
 
-	for i := 0; i < len(esd.FieldName); i++ {
+	for i := 0; i < len(model.FieldName); i++ {
 		s.Entity.Fields = append(s.Entity.Fields, Field{
-			Name: esd.FieldName[i],
-			Type: esd.Types[i],
+			Name: model.FieldName[i],
+			Type: model.Types[i],
 		})
 	}
+
+	err = s.Generator.Generate(model)
+	if err != nil {
+		s.setError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	w.Write([]byte("Succesfully generated!"))
 }
 
 func (s *Server) SetProjectPath(w http.ResponseWriter, r *http.Request) {

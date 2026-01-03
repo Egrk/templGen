@@ -1,5 +1,5 @@
 <h1>Entity</h1>
-<form id="field-data" hx-post="/generate" hx-ext="json-enc">
+<form hx-post="/generate" hx-target="#result-field" hx-swap="innerHTML" hx-ext="json-enc">
     <p>
         <label for="name">Entity name</label>
         <input
@@ -73,3 +73,4 @@
         Add Field
     </button>
 </form>
+<div id="result-field"></div>
