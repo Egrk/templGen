@@ -1,13 +1,13 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"html/template"
 	"io"
 	"log"
 	"net/http"
-	"os"
 	"templegen/analyzer"
 	"templegen/generator"
 )
@@ -146,21 +146,36 @@ func (s *Server) SetProjectStructure(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) GetPage(w http.ResponseWriter, r *http.Request) {
-	tmpl := template.Must(template.ParseFiles("front/main.html"))
+	buf := bytes.NewBuffer([]byte{})
 	switch {
 	case s.Generator.IsStructureConfirmed && s.Generator.IsPathConfirmed:
 		// return generate page
-
-	case s.Generator.IsPathConfirmed:
-		// return project page
-		s.tmpl.ExecuteTemplate(w, "project_page.html", nil)
-	default:
-		// return main page
-		fileByte, err := os.ReadFile("front/path_page.html")
+		err := s.tmpl.ExecuteTemplate(buf, "entity_page.html", map[string]Entity{
+			"entity": s.Entity,
+		})
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusBadRequest)
+			s.setError(w, http.StatusInternalServerError, err.Error())
 			return
 		}
-		tmpl.Execute(w, template.HTML(fileByte))
+	case s.Generator.IsPathConfirmed:
+		// return project page
+		err := s.tmpl.ExecuteTemplate(buf, "project_page.html", nil) // TODO: set data
+		if err != nil {
+			s.setError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+	default:
+		// return main page
+		err := s.tmpl.ExecuteTemplate(buf, "path_page.html", nil)
+		if err != nil {
+			s.setError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+	}
+
+	err := s.tmpl.ExecuteTemplate(w, "main.html", template.HTML(buf.Bytes()))
+	if err != nil {
+		s.setError(w, http.StatusInternalServerError, err.Error())
+		return
 	}
 }
