@@ -8,6 +8,6 @@ func Map{{.Name}}ToEntity(req *entities.{{.Name}}Request) *entities.{{.Name}} {
     }
     
     return &entities.{{.Name}}{ {{ range $indx, $value := .Fields }}
-        {{if ne $indx 0}}{{ $value }}:req.{{ $value }},{{ end }}{{ end }}
+        {{ $value }}:req.{{ $value }},{{ end }}
     }
 }
