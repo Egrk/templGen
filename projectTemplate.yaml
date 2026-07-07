@@ -1,5 +1,0 @@
-model: entities # entity models (structs) folder
-controller: controller # controller folder
-service: service # service folder
-repo: repo # repository folder
-mapper: mapper
