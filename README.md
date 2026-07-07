@@ -1,5 +1,9 @@
-# Доделать
+# TemplGen
 
-- Мб сделать генерацию по шаблонам вместо фиксированных значений в project_page
-- Сохранение конфигов проекта в самом проекте
-- Переход между страницами
+## WIP
+Simple code generator tool. Use go templates for generating, have simple web UI on htmx
+
+# TODO
+- Make selected templates generation instead of fixed in project_page
+- Config save in projects
+- Page navigation
