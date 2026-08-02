@@ -49,6 +49,34 @@ func (s *Server) Serve() error {
 	mux.HandleFunc("/set-struct", s.SetProjectStructure)
 	mux.HandleFunc("/add-field", s.AddField)
 	mux.HandleFunc("/generate", s.GenerateTemplate)
+
+	mux.HandleFunc("/page/path", func(w http.ResponseWriter, r *http.Request) {
+		if err := s.tmpl.ExecuteTemplate(w, "path_page.html", nil); err != nil {
+			s.setError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+	})
+	mux.HandleFunc("/page/project", func(w http.ResponseWriter, r *http.Request) {
+		if !s.Generator.IsPathConfirmed {
+			s.setError(w, http.StatusBadRequest, "path isn't confirmed")
+			return
+		}
+		if err := s.tmpl.ExecuteTemplate(w, "project_page.html", nil); err != nil {
+			s.setError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+	})
+	mux.HandleFunc("/page/entity", func(w http.ResponseWriter, r *http.Request) {
+		if !(s.Generator.IsStructureConfirmed && s.Generator.IsPathConfirmed) {
+			s.setError(w, http.StatusBadRequest, "path or structure isn't confirmed")
+			return
+		}
+		if err := s.tmpl.ExecuteTemplate(w, "entity_page.html", map[string]Entity{"entity": s.Entity}); err != nil {
+			s.setError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+	})
+
 	log.Println("start listening on 8080")
 	return http.ListenAndServe(":8080", mux)
 }
