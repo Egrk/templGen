@@ -12,21 +12,10 @@ import (
 	"templegen/generator"
 )
 
-// Перенести в отдельный файл или еще куда
-type Entity struct {
-	Name   string
-	Fields []Field
-}
-
-type Field struct {
-	Name string
-	Type string
-}
-
 type Server struct {
 	Generator *generator.Generator
 	tmpl      *template.Template
-	Entity    Entity
+	Entity    generator.Entity
 }
 
 func NewServer() (*Server, error) {
@@ -71,7 +60,7 @@ func (s *Server) Serve() error {
 			s.setError(w, http.StatusBadRequest, "path or structure isn't confirmed")
 			return
 		}
-		if err := s.tmpl.ExecuteTemplate(w, "entity_page.html", map[string]Entity{"entity": s.Entity}); err != nil {
+		if err := s.tmpl.ExecuteTemplate(w, "entity_page.html", map[string]generator.Entity{"entity": s.Entity}); err != nil {
 			s.setError(w, http.StatusInternalServerError, err.Error())
 			return
 		}
@@ -99,7 +88,7 @@ func (s *Server) GenerateTemplate(w http.ResponseWriter, r *http.Request) {
 	s.Entity.Name = model.Name
 
 	for i := 0; i < len(model.FieldName); i++ {
-		s.Entity.Fields = append(s.Entity.Fields, Field{
+		s.Entity.Fields = append(s.Entity.Fields, generator.Field{
 			Name: model.FieldName[i],
 			Type: model.Types[i],
 		})
@@ -168,7 +157,7 @@ func (s *Server) SetProjectStructure(w http.ResponseWriter, r *http.Request) {
 	}
 
 	tmpl := template.Must(template.ParseFiles("front/entity_page.html"))
-	tmpl.Execute(w, map[string]Entity{
+	tmpl.Execute(w, map[string]generator.Entity{
 		"entity": s.Entity,
 	})
 }
@@ -178,7 +167,7 @@ func (s *Server) GetPage(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case s.Generator.IsStructureConfirmed && s.Generator.IsPathConfirmed:
 		// return generate page
-		err := s.tmpl.ExecuteTemplate(buf, "entity_page.html", map[string]Entity{
+		err := s.tmpl.ExecuteTemplate(buf, "entity_page.html", map[string]generator.Entity{
 			"entity": s.Entity,
 		})
 		if err != nil {

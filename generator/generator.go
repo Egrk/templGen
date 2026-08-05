@@ -24,6 +24,16 @@ type ParseStruct struct {
 	Types     []string `json:"types"`
 }
 
+type Entity struct {
+	Name   string
+	Fields []Field
+}
+
+type Field struct {
+	Name string
+	Type string
+}
+
 func (s *structModel) validateFields() error {
 	for key, value := range s.FieldsType {
 		if len(key) == 0 {
