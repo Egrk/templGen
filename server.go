@@ -40,7 +40,7 @@ func (s *Server) Serve() error {
 	mux.HandleFunc("/generate", s.GenerateTemplate)
 
 	mux.HandleFunc("/page/path", func(w http.ResponseWriter, r *http.Request) {
-		if err := s.tmpl.ExecuteTemplate(w, "path_page.html", nil); err != nil {
+		if err := s.tmpl.ExecuteTemplate(w, "path_page.html", s.Generator.GetProjectPath()); err != nil {
 			s.setError(w, http.StatusInternalServerError, err.Error())
 			return
 		}
@@ -183,7 +183,7 @@ func (s *Server) GetPage(w http.ResponseWriter, r *http.Request) {
 		}
 	default:
 		// return main page
-		err := s.tmpl.ExecuteTemplate(buf, "path_page.html", nil)
+		err := s.tmpl.ExecuteTemplate(buf, "path_page.html", s.Generator.GetProjectPath())
 		if err != nil {
 			s.setError(w, http.StatusInternalServerError, err.Error())
 			return

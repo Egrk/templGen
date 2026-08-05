@@ -99,6 +99,14 @@ func NewGenerator() *Generator {
 	return &Generator{}
 }
 
+func (g *Generator) GetProjectPath() string {
+	if g.analyzer != nil {
+		return g.analyzer.ProjectPath
+	}
+
+	return ""
+}
+
 func (g *Generator) SetStructure(structure analyzer.Structure) error {
 	err := g.analyzer.SetStructure(structure)
 	if err != nil {
