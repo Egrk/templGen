@@ -1,0 +1,17 @@
+<tr class="border border-gray-300">
+    <td class="px-4 py-2">
+        <label name="templName">{{.Name}}</label>
+    </td>
+    <td class="px-4 py-2">
+        <input
+            type="text"
+            name="path"
+            placeholder="Path"
+            class="border border-gray-300 p-2 rounded"
+            value="{{ .Path }}"
+        />
+    </td>
+    <td class="px-4 py-2">
+        <input type="checkbox" name="active" {{ if eq .IsChecked true }}checked{{else}}{{end}}>
+    </td>
+</tr>
