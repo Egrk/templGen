@@ -7,72 +7,45 @@
     hx-ext="json-enc"
 >
     <table id="path-list" class="w-1/2 mx-auto mt-4 border border-gray-300">
-        <tr class="border border-gray-300">
-            <td class="px-4 py-2">
-                <label for="Model">Model</label>
-            </td>
-            <td class="px-4 py-2">
-                <input
-                    type="text"
-                    name="model"
-                    placeholder="Path"
-                    class="border border-gray-300 p-2 rounded"
-                />
-            </td>
-        </tr>
-        <tr class="border border-gray-300">
-            <td class="px-4 py-2">
-                <label for="Controller">Controller</label>
-            </td>
-            <td class="px-4 py-2">
-                <input
-                    type="text"
-                    name="controller"
-                    placeholder="Path"
-                    class="border border-gray-300 p-2 rounded"
-                />
-            </td>
-        </tr>
-        <tr class="border border-gray-300">
-            <td class="px-4 py-2">
-                <label for="Service">Service</label>
-            </td>
-            <td class="px-4 py-2">
-                <input
-                    type="text"
-                    name="service"
-                    placeholder="Path"
-                    class="border border-gray-300 p-2 rounded"
-                />
-            </td>
-        </tr>
-        <tr class="border border-gray-300">
-            <td class="px-4 py-2">
-                <label for="Repo">Repo</label>
-            </td>
-            <td class="px-4 py-2">
-                <input
-                    type="text"
-                    name="repo"
-                    placeholder="Path"
-                    class="border border-gray-300 p-2 rounded"
-                />
-            </td>
-        </tr>
-        <tr class="border border-gray-300">
-            <td class="px-4 py-2">
-                <label for="Mapper">Mapper</label>
-            </td>
-            <td class="px-4 py-2">
-                <input
-                    type="text"
-                    name="mapper"
-                    placeholder="Path"
-                    class="border border-gray-300 p-2 rounded"
-                />
-            </td>
-        </tr>
+        <thead>
+            <tr class="border border-gray-300">
+                <th class="px-4 py-2">Template</th>
+                <th class="px-4 py-2">Path</th>
+                <th class="px-4 py-2">Active</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{ range .Templates }}
+            <tr class="border border-gray-300">
+                <td class="px-4 py-2">
+                    <label name="templName">{{.Name}}</label>
+                </td>
+                <td class="px-4 py-2">
+                    <input
+                        type="text"
+                        name="path"
+                        placeholder="Path"
+                        class="border border-gray-300 p-2 rounded"
+                        value="{{ .Path }}"
+                    />
+                </td>
+                <td class="px-4 py-2">
+                    <input type="checkbox" name="active" {{ if eq .IsChecked true }}checked{{else}}{{end}}>
+                </td>
+            </tr>
+            {{ end }}
+        </tbody>
     </table>
+
+    <form hx-post="/add-template" hx-encoding='multipart/form-data' hx-target="#path-list" hx-swap="beforeend">
+        <input type='file' name='file'>
+        <button
+            type="submit"
+            class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+        >
+            Add template
+        </button>
+    </form>
 
     <button
         type="submit"
