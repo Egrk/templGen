@@ -34,6 +34,11 @@ type Field struct {
 	Type string
 }
 
+type templateData struct {
+	IsChecked bool
+	Path string
+}
+
 func (s *structModel) validateFields() error {
 	for key, value := range s.FieldsType {
 		if len(key) == 0 {
@@ -93,6 +98,8 @@ type Generator struct {
 	analyzer             *analyzer.Analyzer
 	IsPathConfirmed      bool
 	IsStructureConfirmed bool
+	rawTemplates         []string
+	templatesData        map[string]templateData
 }
 
 func NewGenerator() *Generator {
@@ -105,6 +112,18 @@ func (g *Generator) GetProjectPath() string {
 	}
 
 	return ""
+}
+
+func (g *Generator) AddTemplate(template string) {
+	g.rawTemplates = append(g.rawTemplates, template)
+}
+
+func (g *Generator) SetTemplateData(key string, isChecked bool) error {
+	if _, ok := g.templatesData[key]; ok {
+		return fmt.Errorf("template with name %s already exists", key)
+	}
+
+	
 }
 
 func (g *Generator) SetStructure(structure analyzer.Structure) error {
