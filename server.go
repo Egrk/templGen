@@ -8,6 +8,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"strings"
 	"templegen/analyzer"
 	"templegen/generator"
 )
@@ -132,6 +133,27 @@ func (s *Server) setError(w http.ResponseWriter, code int, errDescription string
 
 func (s *Server) AddField(w http.ResponseWriter, r *http.Request) {
 	tmpl := template.Must(template.ParseFiles("front/entity_row.html"))
+	tmpl.Execute(w, nil)
+}
+
+func (s *Server) AddTemplate(w http.ResponseWriter, r *http.Request) {
+	file, header, err := r.FormFile("file")
+	if err != nil {
+		s.setError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	defer file.Close()
+
+	buf := &strings.Builder{}
+	_, err = io.Copy(buf, file)
+	if err != nil {
+		s.setError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	s.Generator.AddTemplate(buf.String())
+
+	tmpl := template.Must(template.ParseFiles("front/project_row.html"))
 	tmpl.Execute(w, nil)
 }
 
