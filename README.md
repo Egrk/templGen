@@ -1,10 +1,6 @@
 # TemplGen
 
-## WIP
-Project still on development
-
-## Description
-Simple code generator tool, uses go templates for generating (prebuilt templates for now), have simple web UI on htmx. Generator made for layered project structure;
+A Go-based code generation tool for generating layered backend components from predefined templates.
 
 ## Usage
 - Start project, there will be the web page on localhost:8080;
