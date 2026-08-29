@@ -5,9 +5,9 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout
+      - uses: actions/checkout@v6
       - name: Setup Go
-        uses: actions/setup-go
+        uses: actions/setup-go@v5
       - name: Install dependencies
         run: go get .
       - name: Build
