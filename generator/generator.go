@@ -165,38 +165,39 @@ func (g *Generator) Generate(parseModel ParseStruct) error {
 		},
 	}
 
-	structTemplateBytes, err := os.ReadFile("generator/templates/struct.tmpl") // TODO: Путь до шаблонов вынести с env
-	if err != nil {
-		return fmt.Errorf("failed to read template file: %w", err)
-	}
-	controllerTemplateBytes, err := os.ReadFile("generator/templates/controller.tmpl")
-	if err != nil {
-		return fmt.Errorf("failed to read template file: %w", err)
-	}
-	queryTemplateBytes, err := os.ReadFile("generator/templates/query.tmpl")
-	if err != nil {
-		return fmt.Errorf("failed to read template file: %w", err)
-	}
-	repoTemplateBytes, err := os.ReadFile("generator/templates/repo.tmpl")
-	if err != nil {
-		return fmt.Errorf("failed to read template file: %w", err)
-	}
-	serviceTemplateBytes, err := os.ReadFile("generator/templates/service.tmpl")
-	if err != nil {
-		return fmt.Errorf("failed to read template file: %w", err)
-	}
-	mapperTemplateBytes, err := os.ReadFile("generator/templates/mapper.tmpl")
-	if err != nil {
-		return fmt.Errorf("failed to read template file: %w", err)
-	}
+	// structTemplateBytes, err := os.ReadFile("generator/templates/struct.tmpl") // TODO: Путь до шаблонов вынести с env
+	// if err != nil {
+	// 	return fmt.Errorf("failed to read template file: %w", err)
+	// }
+	// controllerTemplateBytes, err := os.ReadFile("generator/templates/controller.tmpl")
+	// if err != nil {
+	// 	return fmt.Errorf("failed to read template file: %w", err)
+	// }
+	// queryTemplateBytes, err := os.ReadFile("generator/templates/query.tmpl")
+	// if err != nil {
+	// 	return fmt.Errorf("failed to read template file: %w", err)
+	// }
+	// repoTemplateBytes, err := os.ReadFile("generator/templates/repo.tmpl")
+	// if err != nil {
+	// 	return fmt.Errorf("failed to read template file: %w", err)
+	// }
+	// serviceTemplateBytes, err := os.ReadFile("generator/templates/service.tmpl")
+	// if err != nil {
+	// 	return fmt.Errorf("failed to read template file: %w", err)
+	// }
+	// mapperTemplateBytes, err := os.ReadFile("generator/templates/mapper.tmpl")
+	// if err != nil {
+	// 	return fmt.Errorf("failed to read template file: %w", err)
+	// }
 
-	structTemplate := string(structTemplateBytes)
-	controllerTemplate := string(controllerTemplateBytes)
-	queryTemplate := string(queryTemplateBytes)
-	repoTemplate := string(repoTemplateBytes)
-	serviceTemplate := string(serviceTemplateBytes)
-	mapperTemplate := string(mapperTemplateBytes)
+	// structTemplate := string(structTemplateBytes)
+	// controllerTemplate := string(controllerTemplateBytes)
+	// queryTemplate := string(queryTemplateBytes)
+	// repoTemplate := string(repoTemplateBytes)
+	// serviceTemplate := string(serviceTemplateBytes)
+	// mapperTemplate := string(mapperTemplateBytes)
 
+	// Paste templates in loop
 	structMust := template.Must(template.New("struct").Funcs(funcMap).Parse(structTemplate))
 	controllerMust := template.Must(template.New("controller").Funcs(funcMap).Parse(controllerTemplate))
 	queryMust := template.Must(template.New("query").Funcs(funcMap).Parse(queryTemplate))
