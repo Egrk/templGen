@@ -8,8 +8,3 @@ A Go-based code generation tool for generating layered backend components from p
 - On second page set folders for layers (path in project folder);
 - On third page make entity and generate it!
 
-#### TODO
-- Make selected templates generation instead of fixed in project_page
-- Config save in projects
-- Page navigation
-- (?) Maybe make possible to generate in every project (folder), not only go
